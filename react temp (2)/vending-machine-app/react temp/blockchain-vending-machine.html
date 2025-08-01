@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockchain PML Vending Machine</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+    body {
+      font-family: 'Orbitron', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #fff;
+      overflow-x: hidden;
+      animation: fadeIn 2s ease-in;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 10px;
+      border-bottom: 2px solid #00f0ff;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      box-shadow: 0 0 20px #00f0ff;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      text-shadow: 0 0 5px #00f0ff;
+      color: #00f0ff;
+      animation: glow 2s infinite alternate;
+    }
+
+    .team-members {
+      text-align: center;
+      margin: 30px 0;
+      font-size: 1.1em;
+    }
+
+    .section {
+      margin: 30px;
+      padding: 20px;
+      border: 1px solid #00f0ff;
+      border-radius: 10px;
+      background-color: rgba(0, 0, 50, 0.5);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    }
+
+    select, input, button {
+      font-family: 'Orbitron', sans-serif;
+      padding: 10px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      background: #101c2c;
+      color: #00f0ff;
+      box-shadow: 0 0 10px #00f0ff;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #00ffea;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #00f0ff;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .panel {
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .out-of-stock {
+      opacity: 0.4;
+      color: #f00;
+    }
+
+    .success {
+      color: #0f0;
+      font-weight: bold;
+    }
+
+    .error {
+      color: #f00;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #blockchain-section {
+      background: rgba(0, 255, 255, 0.1);
+      color: #3a1bc5;
+      border: 1px dashed #00f0ff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: inset 0 0 20px #00f0ff;
+    }
+
+    /* Background Stars */
+    body::before {
+      content: '';
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: url('https://raw.githubusercontent.com/Julian-Nash/starfield-animation/main/starfield.gif') repeat;
+      z-index: -1;
+      opacity: 0.3;
+      animation: slowPan 60s linear infinite;
+    }
+
+    /* Animations */
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #00f0ff; }
+      to { text-shadow: 0 0 20px #00f0ff, 0 0 30px #00ffff; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slowPan {
+      0% { background-position: 0 0; }
+      100% { background-position: 1000px 1000px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Welcome To PML Vending Machine</h1>
+  </header>
+  <div class="team-members">
+    <strong>Team Members:</strong><br>
+    MOHABEER YASEER HOUSSAIN<br>
+    GOONAJEE AMIRAH BIBI SANEEYA<br>
+    BEDASSUR DIVYAM SINGH<br>
+    JAWAHEER MUHAMMAD AYMAN
+  </div>
+  <!-- Role Selection -->
+  <div id="role-selection" class="section">
+    <h2>Select Your Role</h2>
+    <select id="role">
+      <option value="">-- Select Role --</option>
+      <option value="student">Student (Org2)</option>
+      <option value="admin">Admin (Org1)</option>
+    </select>
+    
+    <div id="admin-auth" class="hidden">
+      <label for="admin-password">Admin Password:</label>
+      <input type="password" id="admin-password">
+    </div>
+    
+    <button id="continue-btn">Continue</button>
+  </div>
+  
+  <!-- Main Interface (initially hidden) -->
+  <div id="main-interface" class="hidden">
+    <div class="section">
+      <h2>Products</h2>
+      <!-- Snacks Table -->
+      <h3>Snacks</h3>
+      <table id="snacks-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>ID</th>
+            <th>Price (Rs)</th>
+            <th>Quantity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-id="31">
+            <td>Snickers</td>
+            <td>31</td>
+            <td>50</td>
+            <td class="qty">20</td>
+          </tr>
+          <tr data-id="32">
+            <td>Sando</td>
+            <td>32</td>
+            <td>35</td>
+            <td class="qty">10</td>
+          </tr>
+          <tr data-id="33">
+            <td>Slai o' lai</td>
+            <td>33</td>
+            <td>30</td>
+            <td class="qty">15</td>
+          </tr>
+          <tr data-id="34">
+            <td>Kitkat</td>
+            <td>34</td>
+            <td>50</td>
+            <td class="qty">30</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <!-- Drinks Table -->
+      <h3>Drinks</h3>
+      <table id="drinks-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>ID</th>
+            <th>Price (Rs)</th>
+            <th>Quantity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-id="41">
+            <td>Coke</td>
+            <td>41</td>
+            <td>60</td>
+            <td class="qty">10</td>
+          </tr>
+          <tr data-id="42">
+            <td>Water</td>
+            <td>42</td>
+            <td>35</td>
+            <td class="qty">20</td>
+          </tr>
+          <tr data-id="43">
+            <td>Fuze Tea</td>
+            <td>43</td>
+            <td>70</td>
+            <td class="qty">30</td>
+          </tr>
+          <tr data-id="44">
+            <td>Merinda</td>
+            <td>44</td>
+            <td>55</td>
+            <td class="qty">15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Student Interface -->
+    <div id="student-interface" class="section hidden">
+      <h2>Student Menu</h2>
+      <button onclick="showStudentPanel('list')">1. List All Products</button>
+      <button onclick="showStudentPanel('purchase')">2. Purchase a Product</button>
+      <button onclick="showStudentPanel('balance')">3. Enter Balance</button>
+      <button onclick="showStudentPanel('change')">4. Get Change</button>
+      
+      <!-- Student Panels -->
+      <div id="student-list-panel" class="panel hidden">
+        <p>Products are listed above</p>
+      </div>
+      
+      <div id="student-purchase-panel" class="panel hidden">
+        <h3>Purchase a Product</h3>
+        <label for="purchase-id">Product ID:</label>
+        <input type="number" id="purchase-id">
+        <label for="purchase-qty">Quantity:</label>
+        <input type="number" id="purchase-qty" value="1" min="1">
+        <button onclick="buyProduct()">Buy</button>
+      </div>
+      
+      <div id="student-balance-panel" class="panel hidden">
+        <h3>Add Balance</h3>
+        <select id="add-amount">
+          <option value="25">Rs25</option>
+          <option value="50">Rs50</option>
+          <option value="100">Rs100</option>
+          <option value="200">Rs200</option>
+        </select>
+        <button onclick="addBalance()">Add</button>
+        <p>Current Balance: Rs<span id="current-balance">0</span></p>
+      </div>
+      
+      <div id="student-change-panel" class="panel hidden">
+        <h3>Get Change</h3>
+        <p>Current Balance: Rs<span id="change-balance">0</span></p>
+        <button onclick="getChange()">Get Change</button>
+      </div>
+      
+      <div id="student-result" class="result"></div>
+    </div>
+    
+    <!-- Admin Interface -->
+    <div id="admin-interface" class="section hidden">
+      <h2>Admin Menu</h2>
+      <button onclick="showAdminPanel('add')">1. Add New Product</button>
+      <button onclick="showAdminPanel('update')">2. Update/Delete Product</button>
+      <button onclick="showAdminPanel('list')">3. List All Products</button>
+      <button onclick="showAdminPanel('logs')">4. View Transaction Logs</button>
+      
+      <!-- Admin Panels -->
+      <div id="admin-add-panel" class="panel hidden">
+        <h3>Add New Product</h3>
+        <label for="new-name">Name:</label>
+        <input type="text" id="new-name">
+        <label for="new-category">Category:</label>
+        <select id="new-category">
+          <option value="snacks">Snacks</option>
+          <option value="drinks">Drinks</option>
+        </select>
+        <label for="new-price">Price (Rs):</label>
+        <input type="number" id="new-price" min="1">
+        <label for="new-qty">Quantity:</label>
+        <input type="number" id="new-qty" min="0">
+        <button onclick="addNewProduct()">Add Product</button>
+      </div>
+      
+      <div id="admin-update-panel" class="panel hidden">
+        <h3>Update/Delete Product</h3>
+        <label for="update-id">Product ID:</label>
+        <input type="number" id="update-id">
+        <label for="update-price">New Price (Rs):</label>
+        <input type="number" id="update-price">
+        <label for="update-qty">New Quantity:</label>
+        <input type="number" id="update-qty">
+        <button onclick="updateProduct()">Update</button>
+        <button onclick="deleteProduct()">Delete</button>
+      </div>
+      
+      <div id="admin-list-panel" class="panel hidden">
+        <p>Products are listed above</p>
+      </div>
+      
+      <div id="admin-logs-panel" class="panel hidden">
+        <h3>Transaction Logs</h3>
+        <div id="transaction-logs">
+          <!-- Logs will be displayed here -->
+        </div>
+      </div>
+      
+      <div id="admin-result" class="result"></div>
+    </div>
+    
+    <!-- Blockchain Section -->
+    <div id="blockchain-section" class="section blockchain-section">
+      <h2>Blockchain Network</h2>
+      <div class="network-info">
+        <h3>Network & Identity Setup</h3>
+        <p><strong>Organizations:</strong> Org1 (Admin), Org2 (Student)</p>
+        <p><strong>MSPs & CAs:</strong> Certificates generated for one peer per org, one ordering node.</p>
+        <p><strong>Channel:</strong> Single channel "vending" with both organizations.</p>
+        <p><strong>Policies:</strong> Endorsement policy requires signatures from both orgs for product updates; read-only queries require any single org.</p>
+      </div>
+      <button onclick="showBlockchainDetails()">Show Network Details</button>
+      <div id="blockchain-details" class="hidden"></div>
+    </div>
+    
+    <button id="logout-btn">Back to Home</button>
+  </div>
+
+  <script>
+    // Global variables
+    let currentRole = '';
+    let userBalance = 0;
+    const ADMIN_PASSWORD = 'admin123';
+    let highestProductId = 44;
+    const productMap = {};
+    const transactionHistory = [];
+    
+    // Blockchain configuration
+    const blockchain = {
+      blocks: [],
+      currentBlockNumber: 0,
+      channelName: 'vending',
+      orgs: ['Org1MSP', 'Org2MSP'],
+      endorsementPolicy: {
+        readOnly: ['Org1MSP', 'Org2MSP'],
+        update: ['Org1MSP', 'Org2MSP']
+      }
+    };
+    
+    // Initialize product data
+    function initProducts() {
+      const rows = document.querySelectorAll('table tbody tr');
+      rows.forEach(row => {
+        const id = Number(row.dataset.id);
+        const cells = row.cells;
+        const name = cells[0].textContent;
+        const price = Number(cells[2].textContent);
+        const quantity = Number(cells[3].textContent);
+        
+        productMap[id] = {
+          name: name,
+          price: price,
+          quantity: quantity,
+          row: row
+        };
+        
+        if (quantity === 0) {
+          row.classList.add('out-of-stock');
+        }
+        
+        if (id > highestProductId) {
+          highestProductId = id;
+        }
+      });
+    }
+    
+    // Update display of product quantities
+    function updateProductDisplay() {
+      for (const id in productMap) {
+        const product = productMap[id];
+        const qtyCell = product.row.querySelector('.qty');
+        qtyCell.textContent = product.quantity;
+        
+        if (product.quantity === 0) {
+          product.row.classList.add('out-of-stock');
+        } else {
+          product.row.classList.remove('out-of-stock');
+        }
+      }
+    }
+    
+    // Create blockchain hash
+    async function sha256(message) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    
+    // Add a new block to the blockchain
+    async function addBlock(txName, txData) {
+      const timestamp = new Date().toISOString();
+      const previousHash = blockchain.blocks.length > 0 ? 
+        blockchain.blocks[blockchain.blocks.length - 1].hash : 
+        '0000000000000000000000000000000000000000000000000000000000000000';
+      
+      const blockData = {
+        blockNumber: blockchain.currentBlockNumber++,
+        timestamp: timestamp,
+        transactionName: txName,
+        data: txData,
+        previousHash: previousHash
+      };
+      
+      const blockString = JSON.stringify(blockData);
+      const blockHash = await sha256(blockString);
+      
+      const newBlock = {
+        ...blockData,
+        hash: blockHash
+      };
+      
+      blockchain.blocks.push(newBlock);
+      
+      // Add to transaction history
+      transactionHistory.push({
+        time: new Date().toLocaleTimeString(),
+        type: txName,
+        details: JSON.stringify(txData),
+        blockNumber: newBlock.blockNumber,
+        hash: blockHash.substring(0, 10) + '...'
+      });
+      
+      updateTransactionLogs();
+      
+      return newBlock;
+    }
+    
+    // Update transaction logs display
+    function updateTransactionLogs() {
+      const logsContainer = document.getElementById('transaction-logs');
+      logsContainer.innerHTML = '';
+      
+      if (transactionHistory.length === 0) {
+        logsContainer.textContent = 'No transactions yet.';
+        return;
+      }
+      
+      const logsList = document.createElement('ul');
+      
+      // Display most recent first
+      for (let i = transactionHistory.length - 1; i >= 0; i--) {
+        const tx = transactionHistory[i];
+        const logItem = document.createElement('li');
+        logItem.textContent = `[${tx.time}] Block ${tx.blockNumber}: ${tx.type} - ${tx.details}`;
+        logsList.appendChild(logItem);
+      }
+      
+      logsContainer.appendChild(logsList);
+    }
+    
+    // Student functions
+    function showStudentPanel(panel) {
+      // Hide all panels
+      document.querySelectorAll('#student-interface .panel').forEach(p => {
+        p.classList.add('hidden');
+      });
+      
+      // Show selected panel
+      document.getElementById(`student-${panel}-panel`).classList.remove('hidden');
+      
+      // Update balance displays
+      document.getElementById('current-balance').textContent = userBalance;
+      document.getElementById('change-balance').textContent = userBalance;
+    }
+    
+    function addBalance() {
+      const amount = Number(document.getElementById('add-amount').value);
+      userBalance += amount;
+      
+      const result = document.getElementById('student-result');
+      result.textContent = `Added Rs${amount} to your balance. New balance: Rs${userBalance}`;
+      result.className = 'result success';
+      
+      // Update balance displays
+      document.getElementById('current-balance').textContent = userBalance;
+      document.getElementById('change-balance').textContent = userBalance;
+      
+      // Add transaction to blockchain
+      addBlock('Add Balance', {
+        type: 'BALANCE_ADD',
+        amount: amount,
+        newBalance: userBalance,
+        organization: 'Org2MSP'
+      });
+    }
+    
+    function getChange() {
+      if (userBalance <= 0) {
+        const result = document.getElementById('student-result');
+        result.textContent = 'No balance to return.';
+        result.className = 'result error';
+        return;
+      }
+      
+      const changeAmount = userBalance;
+      userBalance = 0;
+      
+      const result = document.getElementById('student-result');
+      result.textContent = `Returned Rs${changeAmount} as change. Balance is now Rs0.`;
+      result.className = 'result success';
+      
+      // Update balance displays
+      document.getElementById('current-balance').textContent = userBalance;
+      document.getElementById('change-balance').textContent = userBalance;
+      
+      // Add transaction to blockchain
+      addBlock('Get Change', {
+        type: 'CHANGE_RETURN',
+        amount: changeAmount,
+        newBalance: 0,
+        organization: 'Org2MSP'
+      });
+    }
+    
+    function buyProduct() {
+      const productId = Number(document.getElementById('purchase-id').value);
+      const quantity = Number(document.getElementById('purchase-qty').value);
+      const result = document.getElementById('student-result');
+      
+      if (!productId || !productMap[productId]) {
+        result.textContent = 'Invalid product ID.';
+        result.className = 'result error';
+        return;
+      }
+      
+      if (quantity <= 0) {
+        result.textContent = 'Quantity must be greater than zero.';
+        result.className = 'result error';
+        return;
+      }
+      
+      const product = productMap[productId];
+      
+      if (product.quantity < quantity) {
+        result.textContent = `Not enough stock. Only ${product.quantity} available.`;
+        result.className = 'result error';
+        return;
+      }
+      
+      const totalCost = product.price * quantity;
+      
+      if (userBalance < totalCost) {
+        result.textContent = `Insufficient balance. Need Rs${totalCost}, but only have Rs${userBalance}.`;
+        result.className = 'result error';
+        return;
+      }
+      
+      // Process the purchase
+      product.quantity -= quantity;
+      userBalance -= totalCost;
+      
+      // Update displays
+      updateProductDisplay();
+      document.getElementById('current-balance').textContent = userBalance;
+      document.getElementById('change-balance').textContent = userBalance;
+      
+      result.textContent = `Purchased ${quantity} ${product.name} for Rs${totalCost}. Remaining balance: Rs${userBalance}.`;
+      result.className = 'result success';
+      
+      // Add transaction to blockchain
+      addBlock('Purchase', {
+        type: 'PURCHASE',
+        productId: productId,
+        productName: product.name,
+        quantity: quantity,
+        totalCost: totalCost,
+        remainingBalance: userBalance,
+        organization: 'Org2MSP'
+      });
+    }
+    
+    // Admin functions
+    function showAdminPanel(panel) {
+      // Hide all panels
+      document.querySelectorAll('#admin-interface .panel').forEach(p => {
+        p.classList.add('hidden');
+      });
+      
+      // Show selected panel
+      document.getElementById(`admin-${panel}-panel`).classList.remove('hidden');
+      
+      if (panel === 'logs') {
+        updateTransactionLogs();
+      }
+    }
+    
+    function addNewProduct() {
+      const name = document.getElementById('new-name').value.trim();
+      const category = document.getElementById('new-category').value;
+      const price = Number(document.getElementById('new-price').value);
+      const quantity = Number(document.getElementById('new-qty').value);
+      const result = document.getElementById('admin-result');
+      
+      if (!name) {
+        result.textContent = 'Product name is required.';
+        result.className = 'result error';
+        return;
+      }
+      
+      if (isNaN(price) || price <= 0) {
+        result.textContent = 'Valid price is required.';
+        result.className = 'result error';
+        return;
+      }
+      
+      if (isNaN(quantity) || quantity < 0) {
+        result.textContent = 'Valid quantity is required.';
+        result.className = 'result error';
+        return;
+      }
+      
+      // Create new product ID
+      const newId = ++highestProductId;
+      
+      // Determine which table to add to
+      const tableId = category === 'snacks' ? 'snacks-table' : 'drinks-table';
+      const table = document.getElementById(tableId);
+      
+      // Create new row
+      const row = table.tBodies[0].insertRow();
+      row.dataset.id = newId;
+      
+      // Insert cells
+      const nameCell = row.insertCell(0);
+      nameCell.textContent = name;
+      
+      const idCell = row.insertCell(1);
+      idCell.textContent = newId;
+      
+      const priceCell = row.insertCell(2);
+      priceCell.textContent = price;
+      
+      const qtyCell = row.insertCell(3);
+      qtyCell.textContent = quantity;
+      qtyCell.className = 'qty';
+      
+      // Add to product map
+      productMap[newId] = {
+        name: name,
+        price: price,
+        quantity: quantity,
+        row: row
+      };
+      
+      if (quantity === 0) {
+        row.classList.add('out-of-stock');
+      }
+      
+      result.textContent = `Added new product ${name} with ID ${newId}.`;
+      result.className = 'result success';
+      
+      // Clear form
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-price').value = '';
+      document.getElementById('new-qty').value = '';
+      
+      // Add transaction to blockchain
+      addBlock('Add Product', {
+        type: 'PRODUCT_ADD',
+        productId: newId,
+        productName: name,
+        category: category,
+        price: price,
+        quantity: quantity,
+        organization: 'Org1MSP'
+      });
+    }
+    
+    function updateProduct() {
+      const productId = Number(document.getElementById('update-id').value);
+      const newPrice = document.getElementById('update-price').value ? 
+        Number(document.getElementById('update-price').value) : null;
+      const newQty = document.getElementById('update-qty').value ? 
+        Number(document.getElementById('update-qty').value) : null;
+      const result = document.getElementById('admin-result');
+      
+      if (!productId || !productMap[productId]) {
+        result.textContent = 'Invalid product ID.';
+        result.className = 'result error';
+        return;
+      }
+      
+      const product = productMap[productId];
+      const updates = {};
+      
+      if (newPrice !== null) {
+        if (newPrice <= 0) {
+          result.textContent = 'Price must be greater than zero.';
+          result.className = 'result error';
+          return;
+        }
+        product.price = newPrice;
+        product.row.cells[2].textContent = newPrice;
+        updates.price = newPrice;
+      }
+      
+      if (newQty !== null) {
+        if (newQty < 0) {
+          result.textContent = 'Quantity cannot be negative.';
+          result.className = 'result error';
+          return;
+        }
+        product.quantity = newQty;
+        product.row.cells[3].textContent = newQty;
+        updates.quantity = newQty;
+        
+        if (newQty === 0) {
+          product.row.classList.add('out-of-stock');
+        } else {
+          product.row.classList.remove('out-of-stock');
+        }
+      }
+      
+      result.textContent = `Updated product ${product.name} (ID: ${productId}).`;
+      result.className = 'result success';
+      
+      // Clear form
+      document.getElementById('update-id').value = '';
+      document.getElementById('update-price').value = '';
+      document.getElementById('update-qty').value = '';
+      
+      // Add transaction to blockchain
+      addBlock('Update Product', {
+        type: 'PRODUCT_UPDATE',
+        productId: productId,
+        productName: product.name,
+        updates: updates,
+        organization: 'Org1MSP'
+      });
+    }
+    
+    function deleteProduct() {
+      const productId = Number(document.getElementById('update-id').value);
+      const result = document.getElementById('admin-result');
+      
+      if (!productId || !productMap[productId]) {
+        result.textContent = 'Invalid product ID.';
+        result.className = 'result error';
+        return;
+      }
+      
+      const product = productMap[productId];
+      const row = product.row;
+      const productName = product.name;
+      
+      // Remove from table
+      row.parentNode.removeChild(row);
+      
+      // Remove from product map
+      delete productMap[productId];
+      
+      result.textContent = `Deleted product ${productName} (ID: ${productId}).`;
+      result.className = 'result success';
+      
+      // Clear form
+      document.getElementById('update-id').value = '';
+      document.getElementById('update-price').value = '';
+      document.getElementById('update-qty').value = '';
+      
+      // Add transaction to blockchain
+      addBlock('Delete Product', {
+        type: 'PRODUCT_DELETE',
+        productId: productId,
+        productName: productName,
+        organization: 'Org1MSP'
+      });
+    }
+    
+    function showBlockchainDetails() {
+      const detailsContainer = document.getElementById('blockchain-details');
+      
+      if (blockchain.blocks.length === 0) {
+        detailsContainer.textContent = 'No blocks in the blockchain yet.';
+        detailsContainer.classList.remove('hidden');
+        return;
+      }
+      
+      let detailsHTML = '<h3>Blockchain Details</h3>';
+      detailsHTML += `<p>Total Blocks: ${blockchain.blocks.length}</p>`;
+      detailsHTML += '<h4>Blocks:</h4>';
+      
+      blockchain.blocks.forEach((block, index) => {
+        detailsHTML += `
+          <div style="margin-bottom: 15px; border: 1px solid #ddd; padding: 10px; background: #f9f9fa;">
+            <p><strong>Block #${block.blockNumber}</strong></p>
+            <p>Transaction: ${block.transactionName}</p>
+            <p>Timestamp: ${new Date(block.timestamp).toLocaleString()}</p>
+            <p>Hash: ${block.hash.substring(0, 15)}...</p>
+            <details>
+              <summary>View Data</summary>
+              <pre>${JSON.stringify(block.data, null, 2)}</pre>
+            </details>
+          </div>
+        `;
+      });
+      
+      detailsContainer.innerHTML = detailsHTML;
+      detailsContainer.classList.remove('hidden');
+    }
+    
+    // Event listeners
+    document.getElementById('role').addEventListener('change', function() {
+      const adminAuth = document.getElementById('admin-auth');
+      if (this.value === 'admin') {
+        adminAuth.classList.remove('hidden');
+      } else {
+        adminAuth.classList.add('hidden');
+      }
+    });
+    
+    document.getElementById('continue-btn').addEventListener('click', function() {
+      const role = document.getElementById('role').value;
+      
+      if (!role) {
+        alert('Please select a role.');
+        return;
+      }
+      
+      if (role === 'admin') {
+        const password = document.getElementById('admin-password').value;
+        if (password !== ADMIN_PASSWORD) {
+          alert('Incorrect admin password.');
+          return;
+        }
+      }
+      
+      currentRole = role;
+      
+      // Show main interface
+      document.getElementById('role-selection').classList.add('hidden');
+      document.getElementById('main-interface').classList.remove('hidden');
+      
+      // Show role-specific interface
+      if (role === 'admin') {
+        document.getElementById('admin-interface').classList.remove('hidden');
+        document.getElementById('student-interface').classList.add('hidden');
+      } else {
+        document.getElementById('student-interface').classList.remove('hidden');
+        document.getElementById('admin-interface').classList.add('hidden');
+      }
+      
+      // Initialize products
+      initProducts();
+      
+      // Create genesis block
+      addBlock('Genesis Block', { 
+        type: 'INIT', 
+        data: 'Blockchain initialized', 
+        organization: role === 'admin' ? 'Org1MSP' : 'Org2MSP' 
+      });
+    });
+    
+    document.getElementById('logout-btn').addEventListener('click', function() {
+      // Reset to role selection screen
+      document.getElementById('main-interface').classList.add('hidden');
+      document.getElementById('role-selection').classList.remove('hidden');
+      
+      // Reset student data
+      userBalance = 0;
+      
+      // Clear student result
+      document.getElementById('student-result').textContent = '';
+      document.getElementById('student-result').className = 'result';
+      
+      // Clear admin result
+      document.getElementById('admin-result').textContent = '';
+      document.getElementById('admin-result').className = 'result';
+      
+      // Clear admin password
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-auth').classList.add('hidden');
+      document.getElementById('role').value = '';
+      
+      // Hide all panels
+      document.querySelectorAll('.panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      
+      // Hide blockchain details
+      document.getElementById('blockchain-details').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

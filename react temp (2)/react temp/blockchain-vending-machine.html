@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PML Blockchain Vending Machine</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Share+Tech+Mono&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base Styles */
+        :root {
+            --neon-blue: #00f7ff;
+            --neon-pink: #ff00a0;
+            --dark-bg: #0f0c29;
+            --gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --starfield-color: rgba(0, 240, 255, 0.3);
+            --panel-bg: rgba(0, 0, 50, 0.5);
+            --success-color: #0f0;
+            --error-color: #f00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Share Tech Mono', 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            overflow-x: hidden;
+            animation: fadeIn 2s ease-in;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 30px 10px;
+            border-bottom: 2px solid var(--neon-blue);
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            box-shadow: 0 0 20px var(--neon-blue);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1, h2, h3, h4 {
+            text-shadow: 0 0 5px var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            animation: glow 2s infinite alternate;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin: 15px 0;
+        }
+
+        /* Team Members Section */
+        .team-members {
+            text-align: center;
+            margin: 30px auto;
+            font-size: 1.1rem;
+            max-width: 800px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .team-members strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: var(--neon-blue);
+        }
+
+        /* Main Content Sections */
+        .section {
+            margin: 30px auto;
+            padding: 25px;
+            border: 1px solid var(--neon-blue);
+            border-radius: 10px;
+            background-color: var(--panel-bg);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            max-width: 900px;
+        }
+
+        /* Form Elements */
+        select, input, button, textarea {
+            font-family: 'Orbitron', sans-serif;
+            padding: 12px 15px;
+            margin: 8px;
+            border: none;
+            border-radius: 5px;
+            background: #101c2c;
+            color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300f0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 1em;
+            padding-right: 30px;
+        }
+
+        input:focus, select:focus, button:focus {
+            outline: none;
+            box-shadow: 0 0 20px #00ffea;
+        }
+
+        button {
+            background-color: var(--neon-blue);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 12px 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #00ffea;
+            background-color: #00ffea;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid var(--neon-blue);
+            padding: 15px;
+            text-align: center;
+        }
+
+        th {
+            background-color: rgba(0, 240, 255, 0.2);
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(0, 240, 255, 0.05);
+        }
+
+        tr:hover {
+            background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        /* Hidden Utility Class */
+        .hidden {
+            display: none;
+        }
+
+        /* Section Panels */
+        .panel {
+            animation: fadeInUp 0.5s ease-out;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Status Indicators */
+        .out-of-stock {
+            opacity: 0.5;
+            text-decoration: line-through;
+            color: var(--error-color);
+        }
+
+        .success {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .error {
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        /* Blockchain Section */
+        #blockchain-section {
+            animation: pulseBorder 2s infinite alternate;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px dashed var(--neon-blue);
+            box-shadow: inset 0 0 20px var(--neon-blue);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .network-info {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .network-info strong {
+            color: var(--neon-blue);
+        }
+
+        /* Background Elements */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: url('https://raw.githubusercontent.com/Julian-Nash/starfield-animation/main/starfield.gif') repeat;
+            z-index: -1;
+            opacity: 0.3;
+            animation: slowPan 60s linear infinite;
+        }
+
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        /* Audio Controls */
+        .volume-control {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.5);
+            padding: 8px;
+            border-radius: 5px;
+            z-index: 1000;
+            font-size: 0.8rem;
+        }
+
+        .volume-control label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-blue);
+        }
+
+        input[type="range"] {
+            width: 150px;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #101c2c;
+            outline: none;
+            border-radius: 5px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            cursor: pointer;
+        }
+
+        /* Transaction Logs */
+        #transaction-logs {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        #transaction-logs ul {
+            list-style-type: none;
+        }
+
+        #transaction-logs li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        /* Blockchain Details */
+        #blockchain-details {
+            margin-top: 20px;
+        }
+
+        .blockchain-block {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        .blockchain-block h4 {
+            margin-bottom: 10px;
+            color: var(--neon-blue);
+        }
+
+        .blockchain-block pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.75rem;
+        }
+
+        /* Purchase Form */
+        .purchase-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .purchase-form-group {
+            margin-bottom: 15px;
+        }
+
+        .purchase-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-blue);
+        }
+
+        /* Animations */
+        @keyframes glow {
+            0% { text-shadow: 0 0 5px var(--neon-blue); }
+            100% { text-shadow: 0 0 20px var(--neon-blue), 0 0 30px var(--neon-blue); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slowPan {
+            0% { background-position: 0 0; }
+            100% { background-position: 1000px 1000px; }
+        }
+
+        @keyframes pulseBorder {
+            0% { box-shadow: inset 0 0 20px var(--neon-blue); }
+            100% { box-shadow: inset 0 0 30px var(--neon-blue); }
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.5; }
+        }
+
+        @keyframes scaleFloat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .section {
+                margin: 20px;
+                padding: 15px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 10px 5px;
+            }
+
+            .purchase-form {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section {
+                margin: 15px 10px;
+                padding: 15px 10px;
+            }
+
+            select, input, button {
+                width: 100%;
+                margin: 8px 0;
+            }
+
+            button {
+                margin: 15px 0;
+            }
+
+            .volume-control {
+                bottom: 10px;
+                left: 10px;
+                padding: 10px;
+                width: calc(100% - 20px);
+            }
+
+            input[type="range"] {
+                width: 100%;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ffea;
+        }
+
+        /* Blockchain Explorer View */
+        .blockchain-explorer {
+            margin-top: 30px;
+        }
+
+        .blockchain-block-view {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .blockchain-block-view::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -20px;
+            width: 15px;
+            height: 2px;
+            background: var(--neon-blue);
+        }
+
+        .blockchain-block-view:first-child::before {
+            display: none;
+        }
+
+        .blockchain-block-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--neon-blue);
+        }
+
+        .blockchain-block-data {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .blockchain-block-hash {
+            font-size: 0.7rem;
+            color: #999;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: rgba(0, 0, 50, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+            color: var(--neon-blue);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 240, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--neon-blue);
+            animation: spin 1s ease-in-out infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Transaction Status */
+        .transaction-status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .transaction-success {
+            background-color: rgba(0, 255, 0, 0.1);
+            border: 1px solid var(--success-color);
+        }
+
+        .transaction-error {
+            background-color: rgba(255, 0, 0, 0.1);
+            border: 1px solid var(--error-color);
+        }
+
+        /* Product Cards */
+        .product-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .product-card {
+            background: rgba(0, 0, 30, 0.7);
+            border: 1px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 240, 255, 0.2);
+        }
+
+        .product-card-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--neon-blue);
+        }
+
+        .product-card-id {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .product-card-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--success-color);
+        }
+
+        .product-card-qty {
+            font-size: 0.9rem;
+        }
+
+        .product-card-out {
+            color: var(--error-color);
+        }
+
+        /* Admin Controls */
+        .admin-controls {
+            border-top: 1px dashed var(--neon-blue);
+            margin-top: 30px;
+            padding-top: 20px;
+        }
+
+        /* Cyberpunk UI Elements */
+        .cyber-button {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-button::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: linear-gradient(
+                to bottom right,
+                transparent,
+                transparent,
+                transparent,
+                rgba(0, 240, 255, 0.5),
+                transparent,
+                transparent,
+                transparent
+            );
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+        }
+
+        .cyber-button:hover::before {
+            top: 0;
+            left: 0;
+        }
+
+        /* Grid Lines */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Terminal Style Output */
+        .terminal {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .terminal-command {
+            color: var(--neon-blue);
+        }
+
+        .terminal-output {
+            margin-top: 10px;
+        }
+
+        .terminal-prompt {
+            color: var(--success-color);
+        }
+
+        /* Holographic Effect */
+        .holographic {
+            position: relative;
+            animation: holographic 3s infinite alternate;
+        }
+
+        @keyframes holographic {
+            0% { box-shadow: 0 0 10px var(--neon-blue); }
+            20% { box-shadow: 0 0 15px var(--neon-pink); }
+            40% { box-shadow: 0 0 20px var(--neon-blue); }
+            60% { box-shadow: 0 0 15px var(--neon-pink); }
+            80% { box-shadow: 0 0 10px var(--neon-blue); }
+            100% { box-shadow: 0 0 5px var(--neon-pink); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cyberpunk Background -->
+    <div class="cyber-bg"></div>
+
+    <!-- Audio Element -->
+    <audio id="bg-music" loop>
+        <source src="edgerunners_theme.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Volume Controls -->
+    <div class="volume-control">
+        <label for="volume">Volume Control</label>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+        <button id="mute-toggle">Toggle Mute</button>
+    </div>
+
+    <!-- Main Content -->
+    <header>
+        <h1>Welcome to PML Vending Machine</h1>
+    </header>
+
+    <div class="team-members">
+        <strong>Team Members:</strong>
+        <div>
+            MOHABEER YASEER HOUSSAIN<br />
+            GOONAJEE AMIRAH BIBI SANEEYA<br />
+            BEDASSUR DIVYAM SINGH<br />
+            JAWAHEER MUHAMMAD AYMAN
+        </div>
+    </div>
+
+    <!-- Role Selection Section -->
+    <section id="role-selection" class="section">
+        <h2>✨ Identity Authentication</h2>
+        <div class="cyber-form">
+            <label for="role">Select Your Digital Identity</label>
+            <select id="role">
+                <option value="">-- Select Role --</option>
+                <option value="student">🌐 Student User (Org2)</option>
+                <option value="admin">🔒 Admin Node (Org1)</option>
+            </select>
+            
+            <div id="admin-auth" class="hidden">
+                <label for="admin-password">Enter Admin Credentials</label>
+                <input type="password" id="admin-password" placeholder="·············">
+            </div>
+            
+            <button id="continue-btn" class="cyber-button">Authenticate & Connect ⚡</button>
+        </div>
+    </section>
+
+    <!-- Main Interface (Hidden Initially) -->
+    <div id="main-interface" class="hidden">
+        <!-- Products Display -->
+        <section class="section holographic">
+            <h2>📦 Available Products Stock</h2>
+            
+            <div class="product-container">
+                <!-- Products will be rendered here -->
+            </div>
+            
+            <div class="tables-view">
+                <h3>🍫 Snacks Inventory</h3>
+                <table id="snacks-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>ID</th>
+                            <th>Price (Rs)</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-id="31">
+                            <td>Snickers</td>
+                            <td>31</td>
+                            <td>50</td>
+                            <td class="qty">20</td>
+                        </tr>
+                        <tr data-id="32">
+                            <td>Sando</td>
+                            <td>32</td>
+                            <td>35</td>
+                            <td class="qty">10</td>
+                        </tr>
+                        <tr data-id="33">
+                            <td>Slai O' Lai</td>
+                            <td>33</td>
+                            <td>30</td>
+                            <td class="qty">15</td>
+                        </tr>
+                        <tr data-id="34">
+                            <td>Kitkat</td>
+                            <td>34</td>
+                            <td>50</td>
+                            <td class="qty">30</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>🥤 Drinks Inventory</h3>
+                <table id="drinks-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>ID</th>
+                            <th>Price (Rs)</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-id="41">
+                            <td>Coke</td>
+                            <td>41</td>
+                            <td>60</td>
+                            <td class="qty">10</td>
+                        </tr>
+                        <tr data-id="42">
+                            <td>Water</td>
+                            <td>42</td>
+                            <td>35</td>
+                            <td class="qty">20</td>
+                        </tr>
+                        <tr data-id="43">
+                            <td>Fuze Tea</td>
+                            <td>43</td>
+                            <td>70</td>
+                            <td class="qty">30</td>
+                        </tr>
+                        <tr data-id="44">
+                            <td>Mirinda</td>
+                            <td>44</td>
+                            <td>55</td>
+                            <td class="qty">15</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Student Interface -->
+        <section id="student-interface" class="section hidden">
+            <h2>🎒 Student Shopping Panel</h2>
+            
+            <div class="student-controls">
+                <button onclick="showStudentPanel('list')" class="cyber-button">🔄 List Products</button>
+                <button onclick="showStudentPanel('purchase')" class="cyber-button">🛒 Make Purchase</button>
+                <button onclick="showStudentPanel('balance')" class="cyber-button">💰 Add Balance</button>
+                <button onclick="showStudentPanel('change')" class="cyber-button">🔄 Get Change</button>
+            </div>
+
+            <div id="student-list-panel" class="panel hidden">
+                <div class="terminal">
+                    <div class="terminal-prompt">> system list --products --all</div>
+                    <div class="terminal-output">Products are listed in the inventory tables above.</div>
+                </div>
+            </div>
+
+            <div id="student-purchase-panel" class="panel hidden">
+                <h3>🔮 Purchase Interface</h3>
+                <div class="purchase-form">
+                    <div class="purchase-form-group">
+                        <label for="purchase-id">Product ID</label>
+                        <input type="number" id="purchase-id" placeholder="Enter product ID">
+                    </div>
+                    <div class="purchase-form-group">
+                        <label for="purchase-qty">Quantity</label>
+                        <input type="number" id="purchase-qty" placeholder="1" min="1" value="1">
+                    </div>
+                    <button onclick="buyProduct()" class="cyber-button">Execute Purchase ⚡</button>
+                </div>
+            </div>
+
+            <div id="student-balance-panel" class="panel hidden">
+                <h3>💳 Digital Wallet</h3>
+                <div class="purchase-form">
+                    <div class="purchase-form-group">
+                        <label>Add Balance</label>
+                        <select id="add-amount">
+                            <option value="25">💎 Rs25</option>
+                            <option value="50">💎 Rs50</option>
+                            <option value="100">💎 Rs100</option>
+                            <option value="200">💎 Rs200</option>
+                        </select>
+                    </div>
+                    <button onclick="addBalance()" class="cyber-button">Deposit Funds</button>
+                </div>
+                <div class="wallet-info">
+                    <p>Current Digital Balance: Rs<span id="current-balance">0</span></p>
+                    <div class="loading-spinner" id="balance-spinner"></div>
+                </div>
+            </div>
+
+            <div id="student-change-panel" class="panel hidden">
+                <h3>💸 Change Withdrawal</h3>
+                <div class="wallet-info">
+                    <p>Available Balance: Rs<span id="change-balance">0</span></p>
+                    <button onclick="getChange()" class="cyber-button">Withdraw Balance</button>
+                </div>
+            </div>
+
+            <div id="student-result" class="transaction-status hidden"></div>
+            
+            <div class="terminal">
+                <div class="terminal-prompt">> system status --transaction</div>
+                <div class="terminal-output" id="student-terminal-output">Awaiting user command...</div>
+            </div>
+        </section>
+
+        <!-- Admin Interface -->
+        <section id="admin-interface" class="section hidden">
+            <h2>🔐 Admin Control Panel</h2>
+            
+            <div class="admin-tabs">
+                <button onclick="showAdminPanel('add')" class="cyber-button">➕ Add Product</button>
+                <button onclick="showAdminPanel('update')" class="cyber-button">🛠️ Update/Delete</button>
+                <button onclick="showAdminPanel('list')" class="cyber-button">📋 View All</button>
+                <button onclick="showAdminPanel('logs')" class="cyber-button">📜 View Logs</button>
+            </div>
+
+            <div id="admin-add-panel" class="panel hidden">
+                <h3>🧩 Add New Product</h3>
+                <div class="admin-form">
+                    <div class="form-group">
+                        <label for="new-name">Product Name</label>
+                        <input type="text" id="new-name" placeholder="Enter product name">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-category">Category</label>
+                        <select id="new-category">
+                            <option value="snacks">🍫 Snack</option>
+                            <option value="drinks">🥤 Drink</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-price">Price (Rs)</label>
+                        <input type="number" id="new-price" placeholder="Enter price" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-qty">Initial Stock</label>
+                        <input type="number" id="new-qty" placeholder="Enter quantity" min="0">
+                    </div>
+                    <button onclick="addNewProduct()" class="cyber-button">Add to Blockchain</button>
+                </div>
+            </div>
+
+            <div id="admin-update-panel" class="panel hidden">
+                <h3>⚙️ Modify Product</h3>
+                <div class="admin-form">
+                    <div class="form-group">
+                        <label for="update-id">Product ID</label>
+                        <input type="number" id="update-id" placeholder="Enter product ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="update-price">New Price (Rs)</label>
+                        <input type="number" id="update-price" placeholder="Enter new price">
+                    </div>
+                    <div class="form-group">
+                        <label for="update-qty">Stock Adjustment</label>
+                        <input type="number" id="update-qty" placeholder="Enter quantity change">
+                    </div>
+                    <div class="button-group">
+                        <button onclick="updateProduct()" class="cyber-button">Update Record</button>
+                        <button onclick="deleteProduct()" class="cyber-button danger">Delete Product</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-list-panel" class="panel hidden">
+                <div class="terminal">
+                    <div class="terminal-prompt">> inventory list --all --details</div>
+                    <div class="terminal-output">Products are listed in the inventory tables above.</div>
+                </div>
+            </div>
+
+            <div id="admin-logs-panel" class="panel hidden">
+                <h3>📜 Blockchain Transaction Log</h3>
+                <div id="transaction-logs">
+                    <!-- Logs will appear here -->
+                </div>
+            </div>
+
+            <div id="admin-result" class="transaction-status hidden"></div>
+        </section>
+
+        <!-- Blockchain Network Section -->
+        <section id="blockchain-section" class="section">
+            <h2>Blockchain Features</h2>
+            <div class="network-info">
+                <h3>Network Configuration</h3>
+                <p><strong>Organizations:</strong> Org1 (Admin), Org2 (Student)</p>
+                <p><strong>MSPs & CAs:</strong> Digital certificates generated for all nodes</p>
+                <p><strong>Channel:</strong> "vending" channel with both organizations</p>
+                <p><strong>Consensus:</strong> Endorsement policy requires signatures from both orgs</p>
+                <p><strong>Smart Contracts:</strong> Product management and transaction verification</p>
+            </div>
+
+            <button onclick="showBlockchainDetails()" class="cyber-button">View Blockchain Explorer</button>
+            
+            <div id="blockchain-details" class="hidden">
+                <!-- Blockchain details will be shown here -->
+            </div>
+
+            <div class="blockchain-explorer hidden" id="blockchain-explorer">
+                <h3>🔍 Blockchain Explorer</h3>
+                <div id="blockchain-blocks">
+                    <!-- Blocks will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulation Controls -->
+        <section class="section">
+            <h2>🧪 Blockchain Simulations</h2>
+            
+            <div class="simulation-controls">
+                <button onclick="runPoW()" class="cyber-button">Run PoW Algorithm</button>
+                <button onclick="runPoS()" class="cyber-button">Run PoS Algorithm</button>
+                <button onclick="runSmartContract()" class="cyber-button">Execute Smart Contract</button>
+            </div>
+            
+            <div class="terminal" id="blockchain-terminal">
+                <div class="terminal-prompt">> blockchain status</div>
+                <div class="terminal-output" id="blockchain-output">Output will appear here...</div>
+            </div>
+        </section>
+
+        <!-- Logout Button -->
+        <div class="section center">
+            <button id="logout-btn" class="cyber-button">🔓 Logout & Disconnect</button>
+        </div>
+    </div>
+
+    <!-- Modal for Blockchain Details -->
+    <div id="blockchain-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Blockchain Network Details</h2>
+            <div id="modal-content">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Implementation -->
+    <script>
+        // ----------------------
+        // Global Variables
+        // ----------------------
+        let currentRole = '';
+        let userBalance = 0;
+        const ADMIN_PASSWORD = 'admin123';
+        let highestProductId = 44;
+        const productMap = {};
+        const transactionHistory = [];
+        let musicInitialized = false;
+        
+        // Blockchain configuration
+        const blockchain = {
+            blocks: [],
+            currentBlockNumber: 0,
+            channelName: 'vending',
+            orgs: ['Org1MSP', 'Org2MSP'],
+            endorsementPolicy: {
+                readOnly: ['Org1MSP', 'Org2MSP'],
+                update: ['Org1MSP', 'Org2MSP']
+            }
+        };
+
+        // ----------------------
+        // DOM Elements
+        // ----------------------
+        const bgMusic = document.getElementById("bg-music");
+        const volumeSlider = document.getElementById("volume");
+        const muteToggle = document.getElementById("mute-toggle");
+
+        // ----------------------
+        // Initialization
+        // ----------------------
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize audio
+            bgMusic.volume = 0.5;
+            
+            // Initialize products when main interface loads
+            if (document.getElementById('main-interface')) {
+                initProducts();
+            }
+            
+            // Event listeners
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Role selection
+            document.getElementById('role').addEventListener('change', function() {
+                const adminAuth = document.getElementById('admin-auth');
+                if (this.value === 'admin') {
+                    adminAuth.classList.remove('hidden');
+                } else {
+                    adminAuth.classList.add('hidden');
+                }
+            });
+
+            // Continue button
+            document.getElementById('continue-btn').addEventListener('click', function() {
+                const role = document.getElementById('role').value;
+                
+                if (!role) {
+                    alert('Please select a role.');
+                    return;
+                }
+                
+                if (role === 'admin') {
+                    const password = document.getElementById('admin-password').value;
+                    if (password !== ADMIN_PASSWORD) {
+                        alert('Incorrect admin password.');
+                        return;
+                    }
+                }
+                
+                currentRole = role;
+                showMainInterface(role);
+                
+                // Start background music on first interaction
+                if (!musicInitialized) {
+                    bgMusic.play().catch(e => console.log("Autoplay prevented:", e));
+                    musicInitialized = true;
+                }
+            });
+
+            // Volume controls
+            volumeSlider.addEventListener('input', function() {
+                bgMusic.volume = this.value;
+            });
+
+            muteToggle.addEventListener('click', function() {
+                bgMusic.muted = !bgMusic.muted;
+                this.textContent = bgMusic.muted ? "Unmute 🔊" : "Mute 🔇";
+            });
+
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', logout);
+        }
+
+        // ----------------------
+        // Core Functions
+        // ----------------------
+        function showMainInterface(role) {
+            document.getElementById('role-selection').classList.add('hidden');
+            document.getElementById('main-interface').classList.remove('hidden');
+            
+            if (role === 'admin') {
+                document.getElementById('admin-interface').classList.remove('hidden');
+                document.getElementById('student-interface').classList.add('hidden');
+            } else {
+                document.getElementById('student-interface').classList.remove('hidden');
+                document.getElementById('admin-interface').classList.add('hidden');
+            }
+
+            initProducts();
+            
+            // Create genesis block
+            addBlock('Genesis Block', { 
+                type: 'SYSTEM_INIT', 
+                message: 'Blockchain network initialized', 
+                organization: role === 'admin' ? 'Org1MSP' : 'Org2MSP' 
+            });
+        }
+
+        function logout() {
+            // Reset UI
+            document.getElementById('main-interface').classList.add('hidden');
+            document.getElementById('role-selection').classList.remove('hidden');
+            
+            // Reset data
+            userBalance = 0;
+            
+            // Clear forms
+            document.getElementById('role').value = '';
+            document.getElementById('admin-password').value = '';
+            document.getElementById('admin-auth').classList.add('hidden');
+            
+            // Clear results
+            document.getElementById('student-result').textContent = '';
+            document.getElementById('student-result').className = 'transaction-status hidden';
+            document.getElementById('admin-result').textContent = '';
+            document.getElementById('admin-result').className = 'transaction-status hidden';
+            
+            // Hide all panels
+            document.querySelectorAll('.panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+        }
+
+        function initProducts() {
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(row => {
+                const id = Number(row.dataset.id);
+                const cells = row.cells;
+                const name = cells[0].textContent;
+                const price = Number(cells[2].textContent);
+                const quantity = Number(cells[3].textContent);
+                
+                productMap[id] = {
+                    name: name,
+                    price: price,
+                    quantity: quantity,
+                    row: row
+                };
+                
+                if (quantity === 0) {
+                    row.classList.add('out-of-stock');
+                }
+                
+                if (id > highestProductId) {
+                    highestProductId = id;
+                }
+            });
+            
+            updateProductCards();
+        }
+
+        function updateProductCards() {
+            const container = document.querySelector('.product-container');
+            container.innerHTML = '';
+            
+            for (const id in productMap) {
+                const product = productMap[id];
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                if (product.quantity === 0) {
+                    card.classList.add('out-of-stock');
+                }
+                
+                card.innerHTML = `
+                    <div class="product-card-title">${product.name}</div>
+                    <div class="product-card-id">ID: ${id}</div>
+                    <div class="product-card-price">Rs${product.price}</div>
+                    <div class="product-card-qty">
+                        Stock: ${product.quantity > 0 ? product.quantity : '<span class="product-card-out">OUT OF STOCK</span>'}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            }
+        }
+
+        function updateProductDisplay() {
+            for (const id in productMap) {
+                const product = productMap[id];
+                const qtyCell = product.row.querySelector('.qty');
+                qtyCell.textContent = product.quantity;
+                
+                if (product.quantity === 0) {
+                    product.row.classList.add('out-of-stock');
+                } else {
+                    product.row.classList.remove('out-of-stock');
+                }
+            }
+            
+            updateProductCards();
+        }
+
+        // ----------------------
+        // Blockchain Functions
+        // ----------------------
+        async function sha256(message) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function addBlock(txName, txData) {
+            // Show loading spinner
+            const spinner = document.createElement('div');
+            spinner.className = 'loading-spinner';
+            document.getElementById('blockchain-output').prepend(spinner);
+            spinner.style.display = 'block';
+            
+            const timestamp = new Date().toISOString();
+            const previousHash = blockchain.blocks.length > 0 ? 
+                blockchain.blocks[blockchain.blocks.length - 1].hash : 
+                '0'.repeat(64);
+            
+            const blockData = {
+                blockNumber: blockchain.currentBlockNumber++,
+                timestamp: timestamp,
+                transactionName: txName,
+                data: txData,
+                previousHash: previousHash
+            };
+            
+            const blockString = JSON.stringify(blockData);
+            const blockHash = await sha256(blockString);
+            
+            const newBlock = {
+                ...blockData,
+                hash: blockHash
+            };
+            
+            blockchain.blocks.push(newBlock);
+            
+            // Add to transaction history
+            transactionHistory.push({
+                time: new Date().toLocaleTimeString(),
+                type: txName,
+                details: txData,
+                blockNumber: newBlock.blockNumber,
+                hash: blockHash.substring(0, 10) + '...'
+            });
+            
+            updateTransactionLogs();
+            updateBlockchainExplorer();
+            
+            // Update terminal output
+            const terminalOutput = document.getElementById('blockchain-output');
+            terminalOutput.innerHTML = `
+                <div class="terminal-success">✓ Block #${newBlock.blockNumber} added to blockchain</div>
+                <div>Transaction: ${txName}</div>
+                <div>Hash: ${blockHash.substring(0, 20)}...</div>
+                <pre>${JSON.stringify(txData, null, 2)}</pre>
+            `;
+            
+            // Hide spinner
+            spinner.style.display = 'none';
+            
+            return newBlock;
+        }
+
+        function updateTransactionLogs() {
+            const logsContainer = document.getElementById('transaction-logs');
+            logsContainer.innerHTML = '';
+            
+            if (transactionHistory.length === 0) {
+                logsContainer.textContent = 'No transactions yet.';
+                return;
+            }
+            
+            const logsList = document.createElement('ul');
+            
+            // Display most recent first
+            for (let i = transactionHistory.length - 1; i >= 0; i--) {
+                const tx = transactionHistory[i];
+                const logItem = document.createElement('li');
+                
+                let detailsText = '';
+                if (typeof tx.details === 'object') {
+                    detailsText = JSON.stringify(tx.details);
+                } else {
+                    detailsText = tx.details;
+                }
+                
+                logItem.innerHTML = `
+                    <strong>[${tx.time}] Block ${tx.blockNumber}:</strong> 
+                    ${tx.type} - ${detailsText}<br>
+                    <small>TxHash: ${tx.hash}</small>
+                `;
+                logsList.appendChild(logItem);
+            }
+            
+            logsContainer.appendChild(logsList);
+        }
+
+        function updateBlockchainExplorer() {
+            const explorer = document.getElementById('blockchain-blocks');
+            explorer.innerHTML = '';
+            
+            blockchain.blocks.forEach(block => {
+                const blockEl = document.createElement('div');
+                blockEl.className = 'blockchain-block-view';
+                
+                blockEl.innerHTML = `
+                    <div class="blockchain-block-header">
+                        <span>Block #${block.blockNumber}</span>
+                        <span>${new Date(block.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="blockchain-block-data">
+                        <strong>${block.transactionName}</strong><br>
+                        <pre>${JSON.stringify(block.data, null, 2)}</pre>
+                    </div>
+                    <div class="blockchain-block-hash">
+                        Hash: ${block.hash.substring(0, 20)}...
+                    </div>
+                `;
+                
+                explorer.appendChild(blockEl);
+            });
+        }
+
+        // ----------------------
+        // Student Functions
+        // ----------------------
+        function showStudentPanel(panel) {
+            // Hide all panels
+            document.querySelectorAll('#student-interface .panel').forEach(p => {
+                p.classList.add('hidden');
+            });
+            
+            // Show selected panel
+            document.getElementById(`student-${panel}-panel`).classList.remove('hidden');
+            
+            // Update balance displays
+            document.getElementById('current-balance').textContent = userBalance;
+            document.getElementById('change-balance').textContent = userBalance;
+            
+            // Update terminal
+            const terminalOutput = document.getElementById('student-terminal-output');
+            terminalOutput.textContent = `Student ${panel} panel activated`;
+        }
+
+        function addBalance() {
+            const amount = Number(document.getElementById('add-amount').value);
+            
+            // Show loading spinner
+            const spinner = document.getElementById('balance-spinner');
+            spinner.style.display = 'block';
+            
+            // Simulate blockchain delay
+            setTimeout(() => {
+                userBalance += amount;
+                
+                const result = document.getElementById('student-result');
+                result.textContent = `Added Rs${amount} to your balance. New balance: Rs${userBalance}`;
+                result.className = 'transaction-status success';
+                result.classList.remove('hidden');
+                
+                // Update balance displays
+                document.getElementById('current-balance').textContent = userBalance;
+                document.getElementById('change-balance').textContent = userBalance;
+                
+                // Add transaction to blockchain
+                addBlock('Add Balance', {
+                    type: 'BALANCE_ADD',
+                    amount: amount,
+                    newBalance: userBalance,
+                    organization: 'Org2MSP'
+                });
+                
+                // Update terminal
+                const terminalOutput = document.getElementById('student-terminal-output');
+                terminalOutput.textContent = `Successfully deposited Rs${amount}. New balance: Rs${userBalance}`;
+                
+                // Hide spinner
+                spinner.style.display = 'none';
+            }, 1000);
+        }
+
+        function getChange() {
+            if (userBalance <= 0) {
+                const result = document.getElementById('student-result');
+                result.textContent = 'No balance to return.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            const changeAmount = userBalance;
+            userBalance = 0;
+            
+            const result = document.getElementById('student-result');
+            result.textContent = `Returned Rs${changeAmount} as change. Balance is now Rs0.`;
+            result.className = 'transaction-status success';
+            result.classList.remove('hidden');
+            
+            // Update balance displays
+            document.getElementById('current-balance').textContent = userBalance;
+            document.getElementById('change-balance').textContent = userBalance;
+            
+            // Add transaction to blockchain
+            addBlock('Get Change', {
+                type: 'CHANGE_RETURN',
+                amount: changeAmount,
+                newBalance: 0,
+                organization: 'Org2MSP'
+            });
+            
+            // Update terminal
+            const terminalOutput = document.getElementById('student-terminal-output');
+            terminalOutput.textContent = `Dispensed Rs${changeAmount} as change. Balance reset to Rs0.`;
+        }
+
+        function buyProduct() {
+            const productId = Number(document.getElementById('purchase-id').value);
+            const quantity = Number(document.getElementById('purchase-qty').value);
+            const result = document.getElementById('student-result');
+            
+            if (!productId || !productMap[productId]) {
+                result.textContent = 'Invalid product ID.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            if (quantity <= 0) {
+                result.textContent = 'Quantity must be greater than zero.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            const product = productMap[productId];
+            
+            if (product.quantity < quantity) {
+                result.textContent = `Not enough stock. Only ${product.quantity} available.`;
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            const totalCost = product.price * quantity;
+            
+            if (userBalance < totalCost) {
+                result.textContent = `Insufficient balance. Need Rs${totalCost}, but only have Rs${userBalance}.`;
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            // Process the purchase
+            product.quantity -= quantity;
+            userBalance -= totalCost;
+            
+            // Update displays
+            updateProductDisplay();
+            document.getElementById('current-balance').textContent = userBalance;
+            document.getElementById('change-balance').textContent = userBalance;
+            
+            result.textContent = `Purchased ${quantity} ${product.name} for Rs${totalCost}. Remaining balance: Rs${userBalance}.`;
+            result.className = 'transaction-status success';
+            result.classList.remove('hidden');
+            
+            // Add transaction to blockchain
+            addBlock('Purchase', {
+                type: 'PURCHASE',
+                productId: productId,
+                productName: product.name,
+                quantity: quantity,
+                totalCost: totalCost,
+                remainingBalance: userBalance,
+                organization: 'Org2MSP'
+            });
+            
+            // Update terminal
+            const terminalOutput = document.getElementById('student-terminal-output');
+            terminalOutput.textContent = `Transaction successful! Purchased ${quantity}x ${product.name} for Rs${totalCost}. Change: Rs${userBalance}`;
+        }
+
+        // ----------------------
+        // Admin Functions
+        // ----------------------
+        function showAdminPanel(panel) {
+            // Hide all panels
+            document.querySelectorAll('#admin-interface .panel').forEach(p => {
+                p.classList.add('hidden');
+            });
+            
+            // Show selected panel
+            document.getElementById(`admin-${panel}-panel`).classList.remove('hidden');
+            
+            if (panel === 'logs') {
+                updateTransactionLogs();
+            }
+            
+            // Update terminal
+            const terminalOutput = document.getElementById('blockchain-output');
+            terminalOutput.textContent = `Admin ${panel} panel activated`;
+        }
+
+        function addNewProduct() {
+            const name = document.getElementById('new-name').value.trim();
+            const category = document.getElementById('new-category').value;
+            const price = Number(document.getElementById('new-price').value);
+            const quantity = Number(document.getElementById('new-qty').value);
+            const result = document.getElementById('admin-result');
+            
+            if (!name) {
+                result.textContent = 'Product name is required.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            if (isNaN(price) || price <= 0) {
+                result.textContent = 'Valid price is required.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            if (isNaN(quantity) || quantity < 0) {
+                result.textContent = 'Valid quantity is required.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            // Create new product ID
+            const newId = ++highestProductId;
+            
+            // Determine which table to add to
+            const tableId = category === 'snacks' ? 'snacks-table' : 'drinks-table';
+            const table = document.getElementById(tableId);
+            
+            // Create new row
+            const row = table.tBodies[0].insertRow();
+            row.dataset.id = newId;
+            
+            // Insert cells
+            const nameCell = row.insertCell(0);
+            nameCell.textContent = name;
+            
+            const idCell = row.insertCell(1);
+            idCell.textContent = newId;
+            
+            const priceCell = row.insertCell(2);
+            priceCell.textContent = price;
+            
+            const qtyCell = row.insertCell(3);
+            qtyCell.textContent = quantity;
+            qtyCell.className = 'qty';
+            
+            // Add to product map
+            productMap[newId] = {
+                name: name,
+                price: price,
+                quantity: quantity,
+                row: row
+            };
+            
+            if (quantity === 0) {
+                row.classList.add('out-of-stock');
+            }
+            
+            result.textContent = `Added new product ${name} with ID ${newId}.`;
+            result.className = 'transaction-status success';
+            result.classList.remove('hidden');
+            
+            // Clear form
+            document.getElementById('new-name').value = '';
+            document.getElementById('new-price').value = '';
+            document.getElementById('new-qty').value = '';
+            
+            // Add transaction to blockchain
+            addBlock('Add Product', {
+                type: 'PRODUCT_ADD',
+                productId: newId,
+                productName: name,
+                category: category,
+                price: price,
+                quantity: quantity,
+                organization: 'Org1MSP'
+            });
+            
+            // Update product cards
+            updateProductCards();
+        }
+
+        function updateProduct() {
+            const productId = Number(document.getElementById('update-id').value);
+            const newPrice = document.getElementById('update-price').value ? 
+                Number(document.getElementById('update-price').value) : null;
+            const newQty = document.getElementById('update-qty').value ? 
+                Number(document.getElementById('update-qty').value) : null;
+            const result = document.getElementById('admin-result');
+            
+            if (!productId || !productMap[productId]) {
+                result.textContent = 'Invalid product ID.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            const product = productMap[productId];
+            const updates = {};
+            
+            if (newPrice !== null) {
+                if (newPrice <= 0) {
+                    result.textContent = 'Price must be greater than zero.';
+                    result.className = 'transaction-status error';
+                    result.classList.remove('hidden');
+                    return;
+                }
+                product.price = newPrice;
+                product.row.cells[2].textContent = newPrice;
+                updates.price = newPrice;
+            }
+            
+            if (newQty !== null) {
+                if (newQty < 0) {
+                    result.textContent = 'Quantity cannot be negative.';
+                    result.className = 'transaction-status error';
+                    result.classList.remove('hidden');
+                    return;
+                }
+                product.quantity = newQty;
+                product.row.cells[3].textContent = newQty;
+                updates.quantity = newQty;
+                
+                if (newQty === 0) {
+                    product.row.classList.add('out-of-stock');
+                } else {
+                    product.row.classList.remove('out-of-stock');
+                }
+            }
+            
+            result.textContent = `Updated product ${product.name} (ID: ${productId}).`;
+            result.className = 'transaction-status success';
+            result.classList.remove('hidden');
+            
+            // Clear form
+            document.getElementById('update-id').value = '';
+            document.getElementById('update-price').value = '';
+            document.getElementById('update-qty').value = '';
+            
+            // Add transaction to blockchain
+            addBlock('Update Product', {
+                type: 'PRODUCT_UPDATE',
+                productId: productId,
+                productName: product.name,
+                updates: updates,
+                organization: 'Org1MSP'
+            });
+            
+            // Update product cards
+            updateProductCards();
+        }
+
+        function deleteProduct() {
+            const productId = Number(document.getElementById('update-id').value);
+            const result = document.getElementById('admin-result');
+            
+            if (!productId || !productMap[productId]) {
+                result.textContent = 'Invalid product ID.';
+                result.className = 'transaction-status error';
+                result.classList.remove('hidden');
+                return;
+            }
+            
+            const product = productMap[productId];
+            const row = product.row;
+            const productName = product.name;
+            
+            // Remove from table
+            row.parentNode.removeChild(row);
+            
+            // Remove from product map
+            delete productMap[productId];
+            
+            result.textContent = `Deleted product ${productName} (ID: ${productId}).`;
+            result.className = 'transaction-status success';
+            result.classList.remove('hidden');
+            
+            // Clear form
+            document.getElementById('update-id').value = '';
+            document.getElementById('update-price').value = '';
+            document.getElementById('update-qty').value = '';
+            
+            // Add transaction to blockchain
+            addBlock('Delete Product', {
+                type: 'PRODUCT_DELETE',
+                productId: productId,
+                productName: productName,
+                organization: 'Org1MSP'
+            });
+            
+            // Update product cards
+            updateProductCards();
+        }
+
+        function showBlockchainDetails() {
+            const explorer = document.getElementById('blockchain-explorer');
+            explorer.classList.toggle('hidden');
+            
+            if (!explorer.classList.contains('hidden')) {
+                updateBlockchainExplorer();
+                
+                // Update terminal
+                const terminalOutput = document.getElementById('blockchain-output');
+                terminalOutput.textContent = `Displaying blockchain explorer with ${blockchain.blocks.length} blocks`;
+            }
+        }
+
+        // ----------------------
+        // Blockchain Simulations
+        // ----------------------
+        function runPoW() {
+            const output = document.getElementById('blockchain-output');
+            output.innerHTML = '⛏️ Mining block with Proof of Work...';
+            
+            let nonce = 0;
+            const difficulty = 4;
+            const targetPrefix = '0'.repeat(difficulty);
+            const data = 'VendingMachineTransaction';
+            const start = performance.now();
+            
+            function tryNonce() {
+                const input = data + nonce;
+                sha256(input).then(hash => {
+                    if (hash.startsWith(targetPrefix)) {
+                        const end = performance.now();
+                        output.innerHTML = `
+                            <div class="terminal-success">✓ Proof of Work Complete!</div>
+                            <div>Nonce: ${nonce}</div>
+                            <div>Hash: ${hash}</div>
+                            <div>Time: ${(end - start).toFixed(2)} ms</div>
+                        `;
+                        addBlock('PoW Simulation', {
+                            type: 'POW_SIMULATION',
+                            nonce: nonce,
+                            hash: hash,
+                            timeTaken: (end - start).toFixed(2) + 'ms'
+                        });
+                    } else {
+                        nonce++;
+                        if (nonce % 100 === 0) {
+                            setTimeout(tryNonce, 0); // Prevent freezing
+                        } else {
+                            tryNonce();
+                        }
+                    }
+                });
+            }
+            
+            tryNonce();
+        }
+
+        function runPoS() {
+            const output = document.getElementById('blockchain-output');
+            const validators = [
+                { name: 'Admin Node', stake: 20 },
+                { name: 'Student Node', stake: 50 },
+                { name: 'Network Node', stake: 30 }
+            ];
+            const totalStake = validators.reduce((sum, v) => sum + v.stake, 0);
+            const rand = Math.random() * totalStake;
+            let selected = '';
+            let accumulator = 0;
+
+            for (let v of validators) {
+                accumulator += v.stake;
+                if (rand <= accumulator) {
+                    selected = v.name;
+                    break;
+                }
+            }
+
+            output.innerHTML = `
+                <div class="terminal-success">✓ Proof of Stake Simulation</div>
+                <div>Validators: Admin(20), Student(50), Network(30)</div>
+                <div>Selected Validator: ${selected}</div>
+            `;
+            
+            addBlock('PoS Simulation', {
+                type: 'POS_SIMULATION',
+                selectedValidator: selected,
+                stakeValues: validators.map(v => `${v.name}:${v.stake}`)
+            });
+        }
+
+        function runSmartContract() {
+            const output = document.getElementById('blockchain-output');
+            const balance = 100;
+            const price = 50;
+            const quantity = 2;
+            const totalCost = price * quantity;
+
+            const smartContract = (balance, totalCost) => {
+                if (balance >= totalCost) {
+                    return `
+                        <div class="terminal-success">
+                            ✓ Smart Contract Approved<br>
+                            Paid Rs${totalCost}, Change Rs${balance - totalCost}
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="terminal-error">
+                            ✗ Smart Contract Rejected<br>
+                            Insufficient balance. Need Rs${totalCost}, but only Rs${balance}
+                        </div>
+                    `;
+                }
+            };
+
+            const result = smartContract(balance, totalCost);
+            output.innerHTML = result;
+            
+            addBlock('Smart Contract', {
+                type: 'SMART_CONTRACT',
+                balance: balance,
+                amountRequested: totalCost,
+                approved: balance >= totalCost,
+                change: balance >= totalCost ? balance - totalCost : 0
+            });
+        }
+
+        // ----------------------
+        // Modal Functions
+        // ----------------------
+        document.querySelector('.close-modal').addEventListener('click', function() {
+            document.getElementById('blockchain-modal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target === document.getElementById('blockchain-modal')) {
+                document.getElementById('blockchain-modal').style.display = 'none';
+            }
+        });
+
+        // ----------------------
+        // Initial Setup
+        // ----------------------
+        document.addEventListener('click', function() {
+            if (!musicInitialized) {
+                bgMusic.play().catch(e => console.log("Autoplay prevented:", e));
+                musicInitialized = true;
+            }
+        });
+    </script>
+</body>
+</html>
